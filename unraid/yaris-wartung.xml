@@ -18,4 +18,5 @@
   <Config Name="Backups behalten" Target="BACKUP_KEEP" Default="30" Description="Anzahl automatischer Backups" Type="Variable" Display="advanced" Required="false">30</Config>
   <Config Name="Passwort zurücksetzen" Target="RESET_PASSWORD" Default="false" Description="true = Login beim Start auf APP_USER/APP_PASSWORD zurücksetzen (danach wieder false)" Type="Variable" Display="advanced" Required="false">false</Config>
   <Config Name="Zeitzone" Target="TZ" Default="Europe/Berlin" Type="Variable" Display="advanced" Required="false">Europe/Berlin</Config>
+  <Config Name="IP des Reverse-Proxys" Target="FORWARDED_ALLOW_IPS" Default="" Description="Nur bei Reverse-Proxy: dessen IP-Adresse, damit die Login-Sperre je Besucher gilt" Type="Variable" Display="advanced" Required="false"></Config>
 </Container>

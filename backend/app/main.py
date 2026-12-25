@@ -17,6 +17,8 @@ from . import backup, config, logic
 from .auth import COOKIE, current_user, ensure_user, hash_password, limiter, make_token, set_cookie, verify_password
 from .db import bump_version, data_version, get_db, init_db, session
 
+MAX_RESTORE_BYTES = 100 * 1024 * 1024
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 
@@ -447,10 +449,16 @@ def restore_backup(name: str):
 @auth_api.post("/backups-upload/restore")
 async def restore_upload(file: UploadFile = File(...)):
     with tempfile.NamedTemporaryFile(suffix=".db", delete=False, dir=config.DATA_DIR) as tmp:
-        while chunk := await file.read(1024 * 1024):
-            tmp.write(chunk)
         tmp_path = Path(tmp.name)
+        size = 0
+        while chunk := await file.read(1024 * 1024):
+            size += len(chunk)
+            if size > MAX_RESTORE_BYTES:
+                break
+            tmp.write(chunk)
     try:
+        if size > MAX_RESTORE_BYTES:
+            raise HTTPException(413, "Die Datei ist zu groß.")
         before = backup.restore_from(tmp_path)
     except ValueError as e:
         raise HTTPException(400, str(e))
